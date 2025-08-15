@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Test Controls Panel</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #fcff60;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .controls-panel {
+    position: fixed;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.95);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    width: 60px;
+    border: 2px solid #28a745;
+    z-index: 9999;
+  }
+  .controls-panel button {
+    background: #28a745;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="controls-panel">
+    <button id="micToggle" title="Toggle Microphone">🎤</button>
+  </div>
+
+  <script>
+    document.getElementById('micToggle').addEventListener('click', () => {
+      alert('Microphone button clicked!');
+    });
+  </script>
+</body>
+</html>

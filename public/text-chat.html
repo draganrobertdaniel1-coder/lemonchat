@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LemonChat - Text Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fcff60;
+      margin: 0;
+      padding-top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #header {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      background: rgba(255 255 255 / 0.85);
+      padding: 5px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      z-index: 1100;
+      font-family: Arial, sans-serif;
+      color: #333;
+      user-select: none;
+    }
+
+    #header img {
+      width: 50px;
+      height: auto;
+    }
+
+    #header span {
+      margin-left: 10px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    #chatStatus {
+      margin: 10px 0 15px 0;
+      font-size: 20px;
+      color: white;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 10px 20px;
+      border-radius: 25px;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    #chatWindow {
+      width: 90%;
+      max-width: 600px;
+      height: 65vh;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      padding: 15px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #chatWindow p {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      max-width: 80%;
+      word-wrap: break-word;
+      font-weight: 600;
+    }
+
+    /* Mesaje utilizator (You) */
+    #chatWindow p.you {
+      background: #d1e7ff;
+      align-self: flex-end;
+      text-align: right;
+      margin-left: auto;
+      color: #003366;
+    }
+
+    /* Mesaje partener (Partner) */
+    #chatWindow p.partner {
+      background: #fff3cd;
+      align-self: flex-start;
+      text-align: left;
+      margin-right: auto;
+      color: #664d03;
+    }
+
+    #inputArea {
+      display: flex;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    #chatInput {
+      flex: 1;
+      padding: 10px 15px;
+      font-size: 16px;
+      border: 2px solid #007bff;
+      border-radius: 8px 0 0 8px;
+      outline: none;
+    }
+
+    #sendBtn {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      border-radius: 0 8px 8px 0;
+      transition: background-color 0.3s ease;
+    }
+
+    #sendBtn:hover {
+      background-color: #0056b3;
+    }
+
+    #nextBtn {
+      margin-top: 15px;
+      padding: 10px 30px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    #nextBtn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <img src="lemon.png" alt="Logo" />
+    <span>LemonChat</span>
+    <span id="userCountDisplay" style="margin-left: 15px; background: #28a745; color: #fff; padding: 5px 10px; border-radius: 15px;">0 Strangers Online</span>
+  </div>
+
+  <div id="chatStatus">Loading...</div>
+
+  <div id="chatWindow"></div>
+
+  <div id="inputArea">
+    <input type="text" id="chatInput" placeholder="Scrie mesajul..." autocomplete="off" />
+    <button id="sendBtn">Trimite</button>
+  </div>
+
+  <button id="nextBtn">Next</button>
+
+  <script>
+    const chatStatus = document.getElementById('chatStatus');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const userGender = sessionStorage.getItem('userGender');
+
+    if (!userGender) {
+      window.location.href = 'index.html';
+    }
+
+    function updateStatus() {
+      chatStatus.textContent = 'Looking for a stranger...';
+      setTimeout(() => {
+        let partnerText = '';
+        if (userGender === 'male') {
+          partnerText = 'You are talking to a Woman 👩';
+        } else if (userGender === 'female') {
+          partnerText = 'You are talking to a Man 👨';
+        } else {
+          partnerText = 'You are talking to a Stranger';
+        }
+        chatStatus.textContent = partnerText;
+        chatWindow.innerHTML = '';
+      }, 2000);
+    }
+
+    window.addEventListener('load', () => {
+      updateStatus();
+
+      const userCountDisplay = document.getElementById('userCountDisplay');
+      function updateUserCount() {
+        const count = Math.floor(Math.random() * (6232 - 5128 + 1)) + 5128;
+        userCountDisplay.textContent = `${count} Strangers Online`;
+      }
+      updateUserCount();
+      setInterval(updateUserCount, 2000);
+    });
+
+    // Funcție mesaje, cu prefix și stil diferit
+    function addMessage(text, sender = 'you') {
+      const p = document.createElement('p');
+      p.textContent = (sender === 'you' ? 'You: ' : 'Partner: ') + text;
+      p.classList.add(sender);
+      chatWindow.appendChild(p);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const text = chatInput.value.trim();
+      if (text) {
+        addMessage(text, 'you');
+        chatInput.value = '';
+        chatInput.focus();
+
+        // Simulare răspuns partener (optional)
+        setTimeout(() => {
+          const responses = [
+            "Salut!",
+            "Ce faci?",
+            "Interesant...",
+            "Spune-mi mai multe!",
+            "Haha 😂",
+            "Unde locuiești?"
+          ];
+          const reply = responses[Math.floor(Math.random() * responses.length)];
+          addMessage(reply, 'partner');
+        }, 1000);
+      }
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      updateStatus();
+    });
+  </script>
+</body>
